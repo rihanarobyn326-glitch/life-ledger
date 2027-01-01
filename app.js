@@ -443,16 +443,23 @@ function renderOverviewLists() {
     const amtColor = tx.type === 'income' ? 'var(--green-text)' : (tx.type === 'repayment' ? 'var(--accent-text)' : 'var(--label)');
     const prefix = tx.type === 'income' ? '+' : (tx.type === 'repayment' ? '还款 ' : '-');
     return `
-      <div class="list-row">
+      <button type="button" class="list-row list-row--interactive" data-edit-recent-tx="${tx.id}" title="点击编辑该笔流水">
         ${acc ? renderInstitutionLogo(acc.institution, 34) : renderInstitutionLogo('账', 34)}
         <span class="row-main">
           <span style="font-weight:600;">${tx.category}${tx.note ? ' · ' + tx.note : ''}</span>
           <span class="t-caption-1 t-secondary">${subtitle}</span>
         </span>
-        <span class="tabular-nums" style="font-weight:600; color:${amtColor}; flex-shrink:0;">${prefix}${fmtMoney(tx.amount)}</span>
-      </div>
+        <span class="row-trailing">
+          <span class="tabular-nums" style="font-weight:600; color:${amtColor}; flex-shrink:0;">${prefix}${fmtMoney(tx.amount)}</span>
+          <span class="chevron" aria-hidden="true">›</span>
+        </span>
+      </button>
     `;
   }).join('') : `<div class="list-row"><span class="t-footnote t-secondary">暂无流水，点击右上角「记一笔」开始记录今天的第一笔账单。</span></div>`;
+
+  txListEl.querySelectorAll('[data-edit-recent-tx]').forEach(btn => {
+    btn.addEventListener('click', () => openEditTransaction(btn.dataset.editRecentTx));
+  });
 }
 
 function renderAccountsView() {
@@ -589,13 +596,17 @@ function renderTransactionsView() {
         </td>
         <td class="t-secondary">${tx.note || '--'}</td>
         <td class="num-col tabular-nums" style="font-weight:600; color:${amtColor};">${prefix}${fmtMoney(tx.amount)}</td>
-        <td class="num-col">
+        <td class="num-col" style="white-space:nowrap;">
+          <button type="button" class="btn btn--plain" style="min-height:32px;" data-edit-tx="${tx.id}">编辑</button>
           <button type="button" class="btn btn--plain" style="color:var(--red-text); min-height:32px;" data-del-tx="${tx.id}">删除</button>
         </td>
       </tr>
     `;
   }).join('') : `<tr><td colspan="6" class="t-secondary" style="text-align:center; padding:32px;">当前筛选下暂无财务流水</td></tr>`;
 
+  tbody.querySelectorAll('[data-edit-tx]').forEach(btn => {
+    btn.addEventListener('click', () => openEditTransaction(btn.dataset.editTx));
+  });
   tbody.querySelectorAll('[data-del-tx]').forEach(btn => {
     btn.addEventListener('click', () => deleteTransaction(btn.dataset.delTx));
   });
@@ -644,13 +655,17 @@ function renderFitnessView() {
           <td class="num-col tabular-nums">${w.duration} 分</td>
           <td class="num-col tabular-nums" style="font-weight:600; color:var(--teal-text);">${vol > 0 ? vol.toLocaleString() + ' kg' : '--'}</td>
           <td class="num-col tabular-nums">${w.calories} kcal</td>
-          <td class="num-col">
+          <td class="num-col" style="white-space:nowrap;">
+            <button type="button" class="btn btn--plain" style="min-height:32px;" data-edit-wk="${w.id}">编辑</button>
             <button type="button" class="btn btn--plain" style="color:var(--red-text); min-height:32px;" data-del-wk="${w.id}">删除</button>
           </td>
         </tr>
       `;
     }).join('') : `<tr><td colspan="7" class="t-secondary" style="text-align:center; padding:32px;">暂无匹配的健身记录</td></tr>`;
 
+    tbody.querySelectorAll('[data-edit-wk]').forEach(btn => {
+      btn.addEventListener('click', () => openEditWorkout(btn.dataset.editWk));
+    });
     tbody.querySelectorAll('[data-del-wk]').forEach(btn => {
       btn.addEventListener('click', () => {
         const id = btn.dataset.delWk;
@@ -689,12 +704,16 @@ function renderFitnessView() {
           <span style="color:var(--indigo-text);">脂 ${m.fat}g</span>
         </td>
         <td class="t-secondary">${m.note || '--'}</td>
-        <td class="num-col">
+        <td class="num-col" style="white-space:nowrap;">
+          <button type="button" class="btn btn--plain" style="min-height:32px;" data-edit-dm="${m.date}">编辑</button>
           <button type="button" class="btn btn--plain" style="color:var(--red-text); min-height:32px;" data-del-dm="${m.id}">删除</button>
         </td>
       </tr>
     `).join('') : `<tr><td colspan="7" class="t-secondary" style="text-align:center; padding:32px;">暂无体征与饮食记录</td></tr>`;
 
+    tbody.querySelectorAll('[data-edit-dm]').forEach(btn => {
+      btn.addEventListener('click', () => openEditMetric(btn.dataset.editDm));
+    });
     tbody.querySelectorAll('[data-del-dm]').forEach(btn => {
       btn.addEventListener('click', () => {
         const target = state.dailyMetrics.find(m => m.id === btn.dataset.delDm);
@@ -1000,13 +1019,17 @@ function renderIncomeView() {
             ${tx.note ? `<div class="t-caption-1 t-secondary">${tx.note}</div>` : ''}
           </td>
           <td class="num-col tabular-nums" style="font-weight:700; color:${isSide ? 'var(--indigo-text)' : 'var(--green-text)'};">+${fmtMoney(tx.amount)}</td>
-          <td class="num-col">
+          <td class="num-col" style="white-space:nowrap;">
+            <button type="button" class="btn btn--plain" style="min-height:32px;" data-edit-inc="${tx.id}">编辑</button>
             <button type="button" class="btn btn--plain" style="color:var(--red-text); min-height:32px;" data-del-inc="${tx.id}">删除</button>
           </td>
         </tr>
       `;
     }).join('') : `<tr><td colspan="6" class="t-secondary" style="text-align:center; padding:32px;">暂无收入记录，点击右上角「记录工作收入」或「记录副业收入」开始添加。</td></tr>`;
 
+    tbody.querySelectorAll('[data-edit-inc]').forEach(btn => {
+      btn.addEventListener('click', () => openEditTransaction(btn.dataset.editInc));
+    });
     tbody.querySelectorAll('[data-del-inc]').forEach(btn => {
       btn.addEventListener('click', () => deleteTransaction(btn.dataset.delInc));
     });
@@ -1091,14 +1114,7 @@ function syncFormPickerDisplays() {
 function deleteTransaction(txId) {
   const tx = state.transactions.find(t => t.id === txId);
   if (!tx) return;
-  const acc = state.accounts.find(a => a.id === tx.accountId);
-  const target = state.accounts.find(a => a.id === tx.targetAccountId);
-  if (tx.type === 'expense' && acc) acc.balance += tx.amount;
-  else if (tx.type === 'income' && acc) acc.balance -= tx.amount;
-  else if (tx.type === 'repayment') {
-    if (acc) acc.balance += tx.amount;
-    if (target) target.balance -= tx.amount;
-  }
+  applyTxBalanceDelta(tx, -1);
   state.transactions = state.transactions.filter(t => t.id !== txId);
   persistAndAutoSync({ table: 'transactions', col: 'client_id', val: txId });
   showToast('已删除流水并还原账户余额');
@@ -1313,20 +1329,129 @@ function toggleFinanceRepaymentFields(presetCategory = null) {
   syncFormPickerDisplays();
 }
 
+function configureEntryModalButtons(isEditing) {
+  document.getElementById('entryModalTitle').textContent = isEditing ? '编辑记录' : '新建记录';
+  document.getElementById('entryModeTabs').style.display = isEditing ? 'none' : 'grid';
+
+  [
+    { cont: 'fSaveContinueBtn', save: 'fSaveBtn', row: 'fActionRow' },
+    { cont: 'wSaveContinueBtn', save: 'wSaveBtn', row: 'wActionRow' },
+    { cont: 'nSaveContinueBtn', save: 'nSaveBtn', row: 'nActionRow' }
+  ].forEach(cfg => {
+    const contBtn = document.getElementById(cfg.cont);
+    const saveBtn = document.getElementById(cfg.save);
+    const rowEl = document.getElementById(cfg.row);
+    if (contBtn) contBtn.style.display = isEditing ? 'none' : 'inline-flex';
+    if (saveBtn) saveBtn.textContent = isEditing ? '保存修改' : '保存';
+    if (rowEl) rowEl.style.gridTemplateColumns = isEditing ? '1fr' : 'repeat(2, minmax(0, 1fr))';
+  });
+}
+
 function openEntryModal(mode = 'finance', presetType = 'expense', presetCategory = null) {
   ui.entryMode = mode;
+  document.getElementById('fEditId').value = '';
+  document.getElementById('wEditId').value = '';
+  document.getElementById('nEditDate').value = '';
+  configureEntryModalButtons(false);
+
   const today = getTodayISO();
   document.getElementById('fDate').value = today;
   document.getElementById('wDate').value = today;
   document.getElementById('nDate').value = today;
+  document.getElementById('fAmount').value = '';
+  document.getElementById('fNote').value = '';
+  setFitnessSwitch(false);
 
   if (mode === 'finance') {
     document.getElementById('fType').value = presetType;
     toggleFinanceRepaymentFields(presetCategory);
   }
-  if (mode === 'fitness' && !document.querySelectorAll('#setsBuilder .set-row').length) {
+  if (mode === 'fitness') {
+    document.getElementById('wTitle').value = '';
+    document.getElementById('wDuration').value = '50';
+    document.getElementById('wCalories').value = '380';
+    document.getElementById('wNote').value = '';
+    document.getElementById('setsBuilder').innerHTML = '';
     addSetRow({ exercise: '杠铃卧推', sets: 4, reps: 8, weight: 70 });
   }
+  syncFormPickerDisplays();
+  syncPressedStates();
+  openModal('entryModal');
+}
+
+function openEditTransaction(txId) {
+  const tx = state.transactions.find(t => t.id === txId);
+  if (!tx) return;
+  ui.entryMode = 'finance';
+  document.getElementById('fEditId').value = tx.id;
+  document.getElementById('wEditId').value = '';
+  document.getElementById('nEditDate').value = '';
+  configureEntryModalButtons(true);
+
+  document.getElementById('fDate').value = tx.date;
+  document.getElementById('fType').value = tx.type;
+  document.getElementById('fAccount').value = tx.accountId;
+  if (tx.targetAccountId) document.getElementById('fTargetAccount').value = tx.targetAccountId;
+  document.getElementById('fCategory').value = tx.category;
+  document.getElementById('fAmount').value = tx.amount;
+  document.getElementById('fNote').value = tx.note || '';
+  setFitnessSwitch(Boolean(tx.fitnessLinked));
+
+  toggleFinanceRepaymentFields(tx.category);
+  // Restore exact accountId in case toggleFinanceRepaymentFields nudged it
+  document.getElementById('fAccount').value = tx.accountId;
+  syncFormPickerDisplays();
+  syncPressedStates();
+  openModal('entryModal');
+}
+
+function openEditWorkout(wkId) {
+  const wk = state.workouts.find(w => w.id === wkId);
+  if (!wk) return;
+  ui.entryMode = 'fitness';
+  document.getElementById('fEditId').value = '';
+  document.getElementById('wEditId').value = wk.id;
+  document.getElementById('nEditDate').value = '';
+  configureEntryModalButtons(true);
+
+  document.getElementById('wDate').value = wk.date;
+  document.getElementById('wType').value = wk.type;
+  document.getElementById('wTitle').value = wk.title;
+  document.getElementById('wDuration').value = wk.duration;
+  document.getElementById('wCalories').value = wk.calories;
+  document.getElementById('wNote').value = wk.note || '';
+
+  const builder = document.getElementById('setsBuilder');
+  builder.innerHTML = '';
+  if (wk.sets && wk.sets.length) {
+    wk.sets.forEach(s => addSetRow(s));
+  } else {
+    updateComputedVolume();
+  }
+
+  syncFormPickerDisplays();
+  syncPressedStates();
+  openModal('entryModal');
+}
+
+function openEditMetric(metricDate) {
+  const m = state.dailyMetrics.find(x => x.date === metricDate);
+  if (!m) return;
+  ui.entryMode = 'nutrition';
+  document.getElementById('fEditId').value = '';
+  document.getElementById('wEditId').value = '';
+  document.getElementById('nEditDate').value = m.date;
+  configureEntryModalButtons(true);
+
+  document.getElementById('nDate').value = m.date;
+  document.getElementById('nWeight').value = m.weight ?? '';
+  document.getElementById('nBodyFat').value = m.bodyFat ?? '';
+  document.getElementById('nCalories').value = m.calories ?? 0;
+  document.getElementById('nProtein').value = m.protein ?? 0;
+  document.getElementById('nCarbs').value = m.carbs ?? 0;
+  document.getElementById('nFat').value = m.fat ?? 0;
+  document.getElementById('nNote').value = m.note || '';
+
   syncFormPickerDisplays();
   syncPressedStates();
   openModal('entryModal');
@@ -1633,9 +1758,20 @@ document.getElementById('wTypeBtn').addEventListener('click', e => {
 document.getElementById('txSearchInput').addEventListener('input', e => { ui.txSearch = e.target.value; renderTransactionsView(); });
 document.getElementById('fitSearchInput').addEventListener('input', e => { ui.fitSearch = e.target.value; renderFitnessView(); });
 
-// Form Submits
-document.getElementById('financeForm').addEventListener('submit', e => {
-  e.preventDefault();
+function applyTxBalanceDelta(tx, sign) {
+  // sign = +1 applies transaction; sign = -1 reverses transaction
+  const acc = state.accounts.find(a => a.id === tx.accountId);
+  const target = tx.targetAccountId ? state.accounts.find(a => a.id === tx.targetAccountId) : null;
+  if (tx.type === 'expense' && acc) acc.balance = Number((acc.balance - sign * tx.amount).toFixed(2));
+  else if (tx.type === 'income' && acc) acc.balance = Number((acc.balance + sign * tx.amount).toFixed(2));
+  else if (tx.type === 'repayment') {
+    if (acc) acc.balance = Number((acc.balance - sign * tx.amount).toFixed(2));
+    if (target) target.balance = Number((target.balance + sign * tx.amount).toFixed(2));
+  }
+}
+
+function saveFinanceEntry(keepOpen = false) {
+  const editId = document.getElementById('fEditId').value;
   const type = document.getElementById('fType').value;
   const date = document.getElementById('fDate').value || getTodayISO();
   const accountId = document.getElementById('fAccount').value;
@@ -1645,54 +1781,112 @@ document.getElementById('financeForm').addEventListener('submit', e => {
   const fitnessLinked = type !== 'repayment' && document.getElementById('fFitnessLinked').value === 'true';
   const note = document.getElementById('fNote').value.trim();
 
-  if (!amount || amount <= 0) return;
-
-  const acc = state.accounts.find(a => a.id === accountId);
-  const target = targetAccountId ? state.accounts.find(a => a.id === targetAccountId) : null;
-  if (type === 'expense' && acc) acc.balance = Number((acc.balance - amount).toFixed(2));
-  else if (type === 'income' && acc) acc.balance = Number((acc.balance + amount).toFixed(2));
-  else if (type === 'repayment') {
-    if (acc) acc.balance = Number((acc.balance - amount).toFixed(2));
-    if (target) target.balance = Number((target.balance + amount).toFixed(2));
+  if (!amount || amount <= 0) {
+    showToast('请输入大于 0 的金额');
+    document.getElementById('fAmount').focus();
+    return;
   }
 
-  state.transactions.unshift({ id: 'tx_' + Date.now(), date, type, accountId, targetAccountId, category, amount, fitnessLinked, note });
-  persistAndAutoSync();
-  e.target.reset();
-  setFitnessSwitch(false);
-  closeModal('entryModal');
-  showToast(type === 'repayment' ? '已完成信用卡双边还款' : '已保存财务记录');
-  renderAll();
-});
+  if (editId) {
+    const idx = state.transactions.findIndex(t => t.id === editId);
+    if (idx !== -1) {
+      applyTxBalanceDelta(state.transactions[idx], -1);
+      const updated = { id: editId, date, type, accountId, targetAccountId, category, amount, fitnessLinked, note };
+      applyTxBalanceDelta(updated, +1);
+      state.transactions[idx] = updated;
+    }
+    persistAndAutoSync();
+    document.getElementById('fEditId').value = '';
+    closeModal('entryModal');
+    showToast('已保存财务修改并更新账户余额');
+    renderAll();
+    return;
+  }
 
-document.getElementById('fitnessForm').addEventListener('submit', e => {
-  e.preventDefault();
+  const created = { id: `tx_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`, date, type, accountId, targetAccountId, category, amount, fitnessLinked, note };
+  applyTxBalanceDelta(created, +1);
+  state.transactions.unshift(created);
+  persistAndAutoSync();
+  renderAll();
+
+  if (keepOpen) {
+    document.getElementById('fAmount').value = '';
+    document.getElementById('fNote').value = '';
+    showToast('已保存，可继续录入下一笔');
+    document.getElementById('fAmount').focus();
+  } else {
+    document.getElementById('fAmount').value = '';
+    document.getElementById('fNote').value = '';
+    setFitnessSwitch(false);
+    closeModal('entryModal');
+    showToast(type === 'repayment' ? '已完成信用卡双边还款' : '已保存财务记录');
+  }
+}
+
+function saveFitnessEntry(keepOpen = false) {
+  const editId = document.getElementById('wEditId').value;
+  const title = document.getElementById('wTitle').value.trim();
+  if (!title) {
+    showToast('请填写训练主题');
+    document.getElementById('wTitle').focus();
+    return;
+  }
   const sets = readSetRows();
-  state.workouts.unshift({
-    id: 'wk_' + Date.now(),
+  const payload = {
+    id: editId || `wk_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
     date: document.getElementById('wDate').value || getTodayISO(),
     type: document.getElementById('wType').value,
-    title: document.getElementById('wTitle').value.trim(),
+    title,
     duration: Number(document.getElementById('wDuration').value) || 40,
     calories: Number(document.getElementById('wCalories').value) || 0,
     note: document.getElementById('wNote').value.trim(),
     sets
-  });
-  persistAndAutoSync();
-  e.target.reset();
-  document.getElementById('setsBuilder').innerHTML = '';
-  closeModal('entryModal');
-  showToast('已保存训练与动作明细');
-  renderAll();
-});
+  };
 
-document.getElementById('nutritionForm').addEventListener('submit', e => {
-  e.preventDefault();
+  if (editId) {
+    const idx = state.workouts.findIndex(w => w.id === editId);
+    if (idx !== -1) state.workouts[idx] = payload;
+    persistAndAutoSync();
+    document.getElementById('wEditId').value = '';
+    closeModal('entryModal');
+    showToast('已保存训练修改');
+    renderAll();
+    return;
+  }
+
+  state.workouts.unshift(payload);
+  persistAndAutoSync();
+  renderAll();
+
+  if (keepOpen) {
+    document.getElementById('wTitle').value = '';
+    document.getElementById('wNote').value = '';
+    document.getElementById('setsBuilder').innerHTML = '';
+    addSetRow({ exercise: '', sets: 4, reps: 10, weight: 40 });
+    showToast('已保存训练，可继续录入下一条');
+    document.getElementById('wTitle').focus();
+  } else {
+    document.getElementById('wTitle').value = '';
+    document.getElementById('wNote').value = '';
+    document.getElementById('setsBuilder').innerHTML = '';
+    closeModal('entryModal');
+    showToast('已保存训练与动作明细');
+  }
+}
+
+function saveNutritionEntry(keepOpen = false) {
+  const oldDate = document.getElementById('nEditDate').value;
   const date = document.getElementById('nDate').value || getTodayISO();
+  const weightVal = Number(document.getElementById('nWeight').value);
+  if (!weightVal || weightVal <= 0) {
+    showToast('请输入有效的体重数值');
+    document.getElementById('nWeight').focus();
+    return;
+  }
   const entry = {
-    id: 'dm_' + Date.now(),
+    id: 'dm_' + date,
     date,
-    weight: Number(document.getElementById('nWeight').value),
+    weight: weightVal,
     bodyFat: document.getElementById('nBodyFat').value ? Number(document.getElementById('nBodyFat').value) : null,
     calories: Number(document.getElementById('nCalories').value) || 0,
     protein: Number(document.getElementById('nProtein').value) || 0,
@@ -1700,14 +1894,44 @@ document.getElementById('nutritionForm').addEventListener('submit', e => {
     fat: Number(document.getElementById('nFat').value) || 0,
     note: document.getElementById('nNote').value.trim()
   };
+
+  let deletedInfo = null;
+  if (oldDate && oldDate !== date) {
+    state.dailyMetrics = state.dailyMetrics.filter(m => m.date !== oldDate);
+    deletedInfo = { table: 'daily_metrics', col: 'metric_date', val: oldDate };
+  }
   state.dailyMetrics = state.dailyMetrics.filter(m => m.date !== date);
   state.dailyMetrics.unshift(entry);
-  persistAndAutoSync();
-  e.target.reset();
-  closeModal('entryModal');
-  showToast('已保存体征与饮食记录');
+  persistAndAutoSync(deletedInfo);
   renderAll();
-});
+
+  if (oldDate) {
+    document.getElementById('nEditDate').value = '';
+    closeModal('entryModal');
+    showToast('已保存体征与饮食修改');
+    return;
+  }
+
+  if (keepOpen) {
+    document.getElementById('nNote').value = '';
+    showToast('已保存，可切换日期继续录入');
+    document.getElementById('nWeight').focus();
+  } else {
+    document.getElementById('nNote').value = '';
+    closeModal('entryModal');
+    showToast('已保存体征与饮食记录');
+  }
+}
+
+// Form Submits & Save-and-Continue Buttons
+document.getElementById('financeForm').addEventListener('submit', e => { e.preventDefault(); saveFinanceEntry(false); });
+document.getElementById('fSaveContinueBtn').addEventListener('click', () => saveFinanceEntry(true));
+
+document.getElementById('fitnessForm').addEventListener('submit', e => { e.preventDefault(); saveFitnessEntry(false); });
+document.getElementById('wSaveContinueBtn').addEventListener('click', () => saveFitnessEntry(true));
+
+document.getElementById('nutritionForm').addEventListener('submit', e => { e.preventDefault(); saveNutritionEntry(false); });
+document.getElementById('nSaveContinueBtn').addEventListener('click', () => saveNutritionEntry(true));
 
 document.getElementById('accountEditForm').addEventListener('submit', e => {
   e.preventDefault();
