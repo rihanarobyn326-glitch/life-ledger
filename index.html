@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-appearance="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>LifeLedger · 财务与健身管理工作台</title>
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="LifeLedger" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app">
+    <div class="split">
+      <!-- Desktop Functional Layer: Liquid Glass Sidebar (>= 900px) -->
+      <aside class="sidebar glass" aria-label="主导航">
+        <div class="sidebar-brand">
+          <div class="app-icon-tile" aria-hidden="true">
+            <svg viewBox="0 0 24 24" style="width:18px; height:18px; stroke:#fff; fill:none; stroke-width:2.1; stroke-linecap:round; stroke-linejoin:round;">
+              <rect x="3" y="4" width="18" height="16" rx="3"></rect>
+              <path d="M7 14l3-3 3 2 4-5"></path>
+            </svg>
+          </div>
+          <div>
+            <div class="t-headline" style="font-size:1rem;">LifeLedger</div>
+            <div class="t-caption-1 t-secondary">财务与健身工作台</div>
+          </div>
+        </div>
+
+        <div class="sidebar-section-label">工作区</div>
+        <button type="button" class="sidebar-item nav-item" data-nav="overview" aria-current="page">
+          <span class="sidebar-item-left">
+            <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect></svg>
+            <span>总览</span>
+          </span>
+        </button>
+
+        <button type="button" class="sidebar-item nav-item" data-nav="assets">
+          <span class="sidebar-item-left">
+            <svg viewBox="0 0 24 24"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"></path><path d="M22 12A10 10 0 0 0 12 2v10z"></path></svg>
+            <span>资产负债</span>
+          </span>
+          <span id="navNetWorthBadge" class="sidebar-count tabular-nums"></span>
+        </button>
+
+        <button type="button" class="sidebar-item nav-item" data-nav="income">
+          <span class="sidebar-item-left">
+            <svg viewBox="0 0 24 24"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline><polyline points="17 6 23 6 23 12"></polyline></svg>
+            <span>收益结构</span>
+          </span>
+          <span id="navIncomeCount" class="sidebar-count tabular-nums"></span>
+        </button>
+
+        <button type="button" class="sidebar-item nav-item" data-nav="accounts">
+          <span class="sidebar-item-left">
+            <svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2.5"></rect><line x1="2" y1="10" x2="22" y2="10"></line></svg>
+            <span>账户与账单</span>
+          </span>
+          <span class="sidebar-count tabular-nums">8</span>
+        </button>
+
+        <button type="button" class="sidebar-item nav-item" data-nav="transactions">
+          <span class="sidebar-item-left">
+            <svg viewBox="0 0 24 24"><line x1="4" y1="6" x2="20" y2="6"></line><line x1="4" y1="12" x2="20" y2="12"></line><line x1="4" y1="18" x2="14" y2="18"></line></svg>
+            <span>财务流水</span>
+          </span>
+          <span id="navTxCount" class="sidebar-count tabular-nums"></span>
+        </button>
+
+        <button type="button" class="sidebar-item nav-item" data-nav="fitness">
+          <span class="sidebar-item-left">
+            <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+            <span>健身与饮食</span>
+          </span>
+          <span id="navWkCount" class="sidebar-count tabular-nums"></span>
+        </button>
+
+        <div class="sidebar-section-label">外观与同步</div>
+        <div style="padding: 4px 12px 8px;">
+          <div class="segmented" role="group" aria-label="外观模式" style="width:100%; display:grid; grid-template-columns:repeat(3,1fr);">
+            <button type="button" class="appearance-btn" data-appearance-pick="light" aria-pressed="true" style="min-width:0; padding:0 6px;">浅色</button>
+            <button type="button" class="appearance-btn" data-appearance-pick="dark" aria-pressed="false" style="min-width:0; padding:0 6px;">深色</button>
+            <button type="button" class="appearance-btn" data-appearance-pick="system" aria-pressed="false" style="min-width:0; padding:0 6px;">自动</button>
+          </div>
+        </div>
+        <button id="sidebarSyncBtn" type="button" class="sidebar-item">
+          <span class="sidebar-item-left">
+            <span id="syncDot" class="sync-indicator"></span>
+            <span id="syncLabel">本地存储 / 云同步</span>
+          </span>
+        </button>
+        <button id="sidebarExportBtn" type="button" class="sidebar-item">
+          <span class="sidebar-item-left">
+            <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+            <span>导出当前 CSV</span>
+          </span>
+        </button>
+      </aside>
+
+      <!-- Main Column -->
+      <div class="main-pane">
+        <!-- Functional Layer: Sticky Liquid Glass Toolbar -->
+        <header class="toolbar glass">
+          <div class="toolbar-leading">
+            <span id="toolbarTitle" class="t-headline">总览</span>
+          </div>
+
+          <div class="toolbar-trailing">
+            <div class="segmented" role="group" aria-label="统计周期">
+              <button type="button" class="period-btn" data-period="week" aria-pressed="false">周</button>
+              <button type="button" class="period-btn" data-period="month" aria-pressed="true">月</button>
+              <button type="button" class="period-btn" data-period="quarter" aria-pressed="false">季度</button>
+              <button type="button" class="period-btn" data-period="year" aria-pressed="false">年</button>
+            </div>
+
+            <button id="mobileSyncBtn" type="button" class="btn btn--tinted" aria-label="云同步设置" style="min-width:36px; padding:0 10px;">
+              <span id="mobileSyncDot" class="sync-indicator"></span>
+              <span>云同步</span>
+            </button>
+
+            <button id="mobileAppearanceBtn" type="button" class="btn btn--tinted" aria-label="切换浅色或深色外观" style="min-width:36px; padding:0 10px;">
+              <span id="mobileAppearanceText">浅色</span>
+            </button>
+
+            <button id="openEntryBtn" type="button" class="btn btn--prominent">
+              <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+              <span>记一笔</span>
+            </button>
+          </div>
+        </header>
+
+        <!-- Content Layer: Opaque Grouped Canvas -->
+        <main class="screen">
+          <!-- Page Large Title + Contextual Summary (Apple Weather / Health style) -->
+          <div class="view-header">
+            <div>
+              <h1 id="pageHeading" class="t-large-title">总览</h1>
+              <p id="pageSummary" class="view-summary"></p>
+            </div>
+            <div id="viewActions" style="display:flex; gap:8px; flex-wrap:wrap;"></div>
+          </div>
+
+          <!-- Dynamic View Sections -->
+          <div id="viewOverview" class="form-stack" style="gap: 20px;">
+            <section id="kpiStrip" class="kpi-grid"></section>
+
+            <section class="grid-12">
+              <div class="card span-7">
+                <div class="card-head">
+                  <div>
+                    <h2 id="finChartTitle" class="t-title-3">财务收支趋势</h2>
+                    <p id="finChartCaption" class="t-footnote t-secondary" style="margin:3px 0 0;"></p>
+                  </div>
+                  <div class="legend-row">
+                    <span class="legend-item"><span class="legend-dot" style="background: var(--green);"></span>收入</span>
+                    <span class="legend-item"><span class="legend-dot" style="background: var(--red);"></span>支出</span>
+                    <span class="legend-item"><span class="legend-dot" style="background: var(--accent); border-radius:50%;"></span>净结余</span>
+                  </div>
+                </div>
+                <div id="finChartBox" class="chart-scroll"></div>
+              </div>
+
+              <div class="card span-5">
+                <div class="card-head">
+                  <div>
+                    <h2 class="t-title-3">支出分布</h2>
+                    <p class="t-footnote t-secondary" style="margin:3px 0 0;">当前统计周期消费结构</p>
+                  </div>
+                  <div class="segmented" role="group" aria-label="支出分布维度">
+                    <button type="button" class="bmode-btn" data-bmode="account" aria-pressed="true">按账户</button>
+                    <button type="button" class="bmode-btn" data-bmode="category" aria-pressed="false">按分类</button>
+                  </div>
+                </div>
+                <div id="breakdownBox"></div>
+              </div>
+            </section>
+
+            <section class="grid-12">
+              <div class="card span-8">
+                <div class="card-head">
+                  <div>
+                    <h2 id="fitChartTitle" class="t-title-3">健身训练与体重趋势</h2>
+                    <p id="fitChartCaption" class="t-footnote t-secondary" style="margin:3px 0 0;"></p>
+                  </div>
+                  <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                    <div class="segmented" role="group" aria-label="训练指标">
+                      <button type="button" class="fitmetric-btn" data-fitmetric="duration" aria-pressed="true">时长</button>
+                      <button type="button" class="fitmetric-btn" data-fitmetric="volume" aria-pressed="false">容量</button>
+                    </div>
+                  </div>
+                </div>
+                <div id="fitChartBox" class="chart-scroll"></div>
+              </div>
+
+              <div class="card span-4">
+                <div class="card-head">
+                  <div>
+                    <h2 class="t-title-3">饮食与体征</h2>
+                    <p id="nutritionDateSub" class="t-footnote t-secondary" style="margin:3px 0 0;"></p>
+                  </div>
+                  <button id="quickNutritionBtn" type="button" class="btn btn--tinted">记录</button>
+                </div>
+                <div id="nutritionBox"></div>
+              </div>
+            </section>
+
+            <!-- Compact Grouped Preview of Accounts + Recent Activity -->
+            <section class="grid-12">
+              <div class="span-6">
+                <div class="list-section-header">
+                  <span>信用卡待还概览（3 张）</span>
+                  <button type="button" class="btn btn--plain" id="goAccountsBtn" style="min-height:28px;">管理全部 8 账户</button>
+                </div>
+                <div id="overviewCreditList" class="list"></div>
+              </div>
+              <div class="span-6">
+                <div class="list-section-header">
+                  <span>近期流水</span>
+                  <button type="button" class="btn btn--plain" id="goTransactionsBtn" style="min-height:28px;">查看完整账单</button>
+                </div>
+                <div id="overviewRecentTxList" class="list"></div>
+              </div>
+            </section>
+          </div>
+
+          <!-- View 1.5: Assets Overview & Balance Sheet (资产概括) -->
+          <div id="viewAssets" class="form-stack" style="gap: 20px; display:none;">
+            <section id="assetsKpiStrip" class="kpi-grid"></section>
+
+            <section class="grid-12">
+              <div class="card span-6">
+                <div class="card-head">
+                  <div>
+                    <h2 class="t-title-3">正向资产分布</h2>
+                    <p class="t-footnote t-secondary" style="margin:3px 0 0;">储蓄卡与第三方支付账户资金占比</p>
+                  </div>
+                </div>
+                <div id="assetsAllocationBox"></div>
+              </div>
+
+              <div class="card span-6">
+                <div class="card-head">
+                  <div>
+                    <h2 class="t-title-3">信用卡负债与分期结构</h2>
+                    <p class="t-footnote t-secondary" style="margin:3px 0 0;">当期账单待还与已分期剩余金额拆解</p>
+                  </div>
+                </div>
+                <div id="liabilitiesBreakdownBox"></div>
+              </div>
+            </section>
+
+            <section class="card">
+              <div class="card-head">
+                <div>
+                  <h2 class="t-title-3">全账户资产负债表</h2>
+                  <p class="t-footnote t-secondary" style="margin:3px 0 0;">8 个账户余额、当期待还、已分期剩余及净资产占比一览</p>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table class="hig-table">
+                  <thead>
+                    <tr>
+                      <th>账户</th>
+                      <th>类型</th>
+                      <th class="num-col">账户余额 / 可用资产</th>
+                      <th class="num-col">当期待还</th>
+                      <th class="num-col">分期剩余（笔数/期数）</th>
+                      <th class="num-col">账户净值</th>
+                      <th class="num-col">操作</th>
+                    </tr>
+                  </thead>
+                  <tbody id="assetsTableBody"></tbody>
+                </table>
+              </div>
+            </section>
+          </div>
+
+          <!-- View 1.6: Income Overview (工作收入 + 副业收入) -->
+          <div id="viewIncome" class="form-stack" style="gap: 20px; display:none;">
+            <section id="incomeKpiStrip" class="kpi-grid"></section>
+
+            <section class="card">
+              <div class="card-head">
+                <div>
+                  <h2 id="incomeChartTitle" class="t-title-3">月度工作收益与副业收益趋势</h2>
+                  <p id="incomeChartCaption" class="t-footnote t-secondary" style="margin:3px 0 0;"></p>
+                </div>
+                <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+                  <div class="legend-row">
+                    <span class="legend-item"><span class="legend-dot" style="background:var(--green);"></span>工作收入</span>
+                    <span class="legend-item"><span class="legend-dot" style="background:var(--indigo);"></span>副业收入</span>
+                  </div>
+                  <button id="incomeYearBtn" type="button" class="picker-trigger picker-trigger--compact" aria-haspopup="listbox" aria-expanded="false" aria-label="选择统计年份">
+                    <span id="incomeYearDisplay" class="picker-trigger-main">
+                      <span class="picker-trigger-text tabular-nums">2027 年</span>
+                    </span>
+                    <svg class="picker-trigger-icon" viewBox="0 0 24 24"><polyline points="7 15 12 20 17 15"></polyline><polyline points="7 9 12 4 17 9"></polyline></svg>
+                  </button>
+                </div>
+              </div>
+              <div id="incomeChartBox" class="chart-scroll"></div>
+            </section>
+
+            <section class="card">
+              <div class="table-toolbar">
+                <div class="segmented" role="group" aria-label="收入统计视图">
+                  <button type="button" class="inctab-btn" data-inctab="monthly" aria-pressed="true">按月统计表</button>
+                  <button type="button" class="inctab-btn" data-inctab="yearly" aria-pressed="false">按年统计表</button>
+                  <button type="button" class="inctab-btn" data-inctab="records" aria-pressed="false">收入明细</button>
+                </div>
+
+                <div id="incomeFilterWrap" style="display:none; align-items:center; gap:8px;">
+                  <div class="segmented" role="group" aria-label="收入来源筛选">
+                    <button type="button" class="incsrc-btn" data-incsrc="all" aria-pressed="true">全部</button>
+                    <button type="button" class="incsrc-btn" data-incsrc="work" aria-pressed="false">工作收入</button>
+                    <button type="button" class="incsrc-btn" data-incsrc="side" aria-pressed="false">副业收入</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="table-wrap">
+                <table class="hig-table">
+                  <thead id="incomeTableHead"></thead>
+                  <tbody id="incomeTableBody"></tbody>
+                </table>
+              </div>
+            </section>
+          </div>
+
+          <!-- View 2: Accounts & Credit Card Billing (Apple Wallet Grouped Lists) -->
+          <div id="viewAccounts" class="form-stack" style="gap: 20px; display:none;">
+            <div id="accountsContainer" class="form-stack" style="gap: 20px;"></div>
+          </div>
+
+          <!-- View 3: Finance Transactions Table (macOS Sortable Table) -->
+          <div id="viewTransactions" class="form-stack" style="gap: 16px; display:none;">
+            <div class="card">
+              <div class="table-toolbar">
+                <div class="segmented" role="group" aria-label="账单视图">
+                  <button type="button" class="txview-btn" data-txview="all" aria-pressed="true">全部流水</button>
+                  <button type="button" class="txview-btn" data-txview="fitness" aria-pressed="false">健身消费联动</button>
+                </div>
+
+                <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+                  <button id="accountFilterBtn" type="button" class="picker-trigger picker-trigger--compact" aria-haspopup="listbox" aria-expanded="false" aria-label="按账户筛选">
+                    <span id="accountFilterDisplay" class="picker-trigger-main">
+                      <span class="picker-trigger-text">全部账户 (8)</span>
+                    </span>
+                    <svg class="picker-trigger-icon" viewBox="0 0 24 24"><polyline points="7 15 12 20 17 15"></polyline><polyline points="7 9 12 4 17 9"></polyline></svg>
+                  </button>
+
+                  <button id="txTypeFilterBtn" type="button" class="picker-trigger picker-trigger--compact" aria-haspopup="listbox" aria-expanded="false" aria-label="按交易类型筛选">
+                    <span id="txTypeFilterDisplay" class="picker-trigger-main">
+                      <span class="picker-trigger-text">全部类型</span>
+                    </span>
+                    <svg class="picker-trigger-icon" viewBox="0 0 24 24"><polyline points="7 15 12 20 17 15"></polyline><polyline points="7 9 12 4 17 9"></polyline></svg>
+                  </button>
+
+                  <input id="txSearchInput" type="search" class="field" placeholder="搜索分类、账户或备注" style="width: 210px;" />
+                </div>
+              </div>
+
+              <div class="table-wrap">
+                <table class="hig-table">
+                  <thead>
+                    <tr>
+                      <th class="sortable" data-sort="date">日期</th>
+                      <th>账户与流向</th>
+                      <th>分类</th>
+                      <th>备注</th>
+                      <th class="num-col sortable" data-sort="amount">金额</th>
+                      <th class="num-col">操作</th>
+                    </tr>
+                  </thead>
+                  <tbody id="txTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- View 4: Fitness Workouts & Nutrition Logs -->
+          <div id="viewFitness" class="form-stack" style="gap: 20px; display:none;">
+            <div class="card">
+              <div class="table-toolbar">
+                <div class="segmented" role="group" aria-label="健身记录切换">
+                  <button type="button" class="fittab-btn" data-fittab="workouts" aria-pressed="true">训练与动作明细</button>
+                  <button type="button" class="fittab-btn" data-fittab="metrics" aria-pressed="false">体重体脂与饮食</button>
+                </div>
+                <input id="fitSearchInput" type="search" class="field" placeholder="搜索训练项目、动作或备注" style="width: 220px;" />
+              </div>
+
+              <div class="table-wrap">
+                <table class="hig-table">
+                  <thead id="fitTableHead"></thead>
+                  <tbody id="fitTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+
+    <!-- Mobile Functional Layer: Floating Liquid Glass Tab Bar (< 900px) -->
+    <nav class="tabbar glass" aria-label="底部导航">
+      <button type="button" class="tab nav-item" data-nav="overview" aria-current="page">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect></svg>
+        <span>总览</span>
+      </button>
+      <button type="button" class="tab nav-item" data-nav="assets">
+        <svg viewBox="0 0 24 24"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"></path><path d="M22 12A10 10 0 0 0 12 2v10z"></path></svg>
+        <span>资产</span>
+      </button>
+      <button type="button" class="tab nav-item" data-nav="income">
+        <svg viewBox="0 0 24 24"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline><polyline points="17 6 23 6 23 12"></polyline></svg>
+        <span>收益</span>
+      </button>
+      <button type="button" class="tab nav-item" data-nav="transactions">
+        <svg viewBox="0 0 24 24"><line x1="4" y1="6" x2="20" y2="6"></line><line x1="4" y1="12" x2="20" y2="12"></line><line x1="4" y1="18" x2="14" y2="18"></line></svg>
+        <span>账单</span>
+      </button>
+      <button type="button" class="tab nav-item" data-nav="fitness">
+        <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+        <span>健身</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Sheet 1: Quick Entry -->
+  <div id="entryModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="entryModalTitle">
+    <div class="sheet-dialog">
+      <div class="sheet-grabber" aria-hidden="true"></div>
+      <div class="sheet-head">
+        <h3 id="entryModalTitle" class="t-title-3">新建记录</h3>
+        <button type="button" class="btn btn--plain" data-close-modal="entryModal">取消</button>
+      </div>
+
+      <div class="segmented" style="width:100%; display:grid; grid-template-columns:repeat(3,1fr);">
+        <button type="button" class="emode-btn" data-emode="finance" aria-pressed="true">财务 / 还款</button>
+        <button type="button" class="emode-btn" data-emode="fitness" aria-pressed="false">健身动作</button>
+        <button type="button" class="emode-btn" data-emode="nutrition" aria-pressed="false">体脂饮食</button>
+      </div>
+
+      <!-- Finance Form -->
+      <form id="financeForm" class="form-stack">
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label for="fDateBtn">日期</label>
+            <input id="fDate" type="hidden" />
+            <button id="fDateBtn" type="button" class="picker-trigger" aria-haspopup="dialog" aria-expanded="false">
+              <span class="picker-trigger-main">
+                <span id="fDateDisplay" class="picker-trigger-text tabular-nums">选择日期</span>
+              </span>
+              <svg class="picker-trigger-icon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="3"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+            </button>
+          </div>
+          <div class="form-group">
+            <label for="fTypeBtn">交易类型</label>
+            <input id="fType" type="hidden" value="expense" />
+            <button id="fTypeBtn" type="button" class="picker-trigger" aria-haspopup="listbox" aria-expanded="false">
+              <span id="fTypeDisplay" class="picker-trigger-main">
+                <span class="picker-trigger-text">日常支出</span>
+              </span>
+              <svg class="picker-trigger-icon" viewBox="0 0 24 24"><polyline points="7 15 12 20 17 15"></polyline><polyline points="7 9 12 4 17 9"></polyline></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label id="fAccountLabel" for="fAccountBtn">支付 / 入账账户</label>
+            <input id="fAccount" type="hidden" value="acc_cmb_cc" />
+            <button id="fAccountBtn" type="button" class="picker-trigger" aria-haspopup="listbox" aria-expanded="false">
+              <span id="fAccountDisplay" class="picker-trigger-main"></span>
+              <svg class="picker-trigger-icon" viewBox="0 0 24 24"><polyline points="7 15 12 20 17 15"></polyline><polyline points="7 9 12 4 17 9"></polyline></svg>
+            </button>
+          </div>
+          <div class="form-group" id="fTargetWrap" style="display:none;">
+            <label for="fTargetBtn">还入信用卡</label>
+            <input id="fTargetAccount" type="hidden" value="acc_cmb_cc" />
+            <button id="fTargetBtn" type="button" class="picker-trigger" aria-haspopup="listbox" aria-expanded="false">
+              <span id="fTargetDisplay" class="picker-trigger-main"></span>
+              <svg class="picker-trigger-icon" viewBox="0 0 24 24"><polyline points="7 15 12 20 17 15"></polyline><polyline points="7 9 12 4 17 9"></polyline></svg>
+            </button>
+          </div>
+          <div class="form-group" id="fCategoryWrap">
+            <label for="fCategoryBtn">分类</label>
+            <input id="fCategory" type="hidden" value="餐饮轻食" />
+            <button id="fCategoryBtn" type="button" class="picker-trigger" aria-haspopup="listbox" aria-expanded="false">
+              <span id="fCategoryDisplay" class="picker-trigger-main">
+                <span class="picker-trigger-text">餐饮轻食</span>
+              </span>
+              <svg class="picker-trigger-icon" viewBox="0 0 24 24"><polyline points="7 15 12 20 17 15"></polyline><polyline points="7 9 12 4 17 9"></polyline></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label for="fAmount">金额 (¥)</label>
+            <input id="fAmount" type="number" step="0.01" min="0.01" class="field" required placeholder="例如 168.00" />
+          </div>
+          <div class="form-group" style="justify-content:flex-end;">
+            <div class="switch-field">
+              <span class="t-footnote" style="font-weight:500;">健身相关消费</span>
+              <input id="fFitnessLinked" type="hidden" value="false" />
+              <button id="fFitnessSwitch" type="button" class="switch" role="switch" aria-checked="false" aria-label="标记为健身相关消费"></button>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="fNote">备注</label>
+          <input id="fNote" type="text" class="field" placeholder="例如 招行卡购买乳清蛋白粉" />
+        </div>
+
+        <button type="submit" class="btn btn--prominent btn--block">保存财务记录</button>
+      </form>
+
+      <!-- Fitness Workout Form -->
+      <form id="fitnessForm" class="form-stack" style="display:none;">
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label for="wDateBtn">训练日期</label>
+            <input id="wDate" type="hidden" />
+            <button id="wDateBtn" type="button" class="picker-trigger" aria-haspopup="dialog" aria-expanded="false">
+              <span class="picker-trigger-main">
+                <span id="wDateDisplay" class="picker-trigger-text tabular-nums">选择日期</span>
+              </span>
+              <svg class="picker-trigger-icon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="3"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+            </button>
+          </div>
+          <div class="form-group">
+            <label for="wTypeBtn">训练类型</label>
+            <input id="wType" type="hidden" value="力量训练" />
+            <button id="wTypeBtn" type="button" class="picker-trigger" aria-haspopup="listbox" aria-expanded="false">
+              <span id="wTypeDisplay" class="picker-trigger-main">
+                <span class="picker-trigger-text">力量训练</span>
+              </span>
+              <svg class="picker-trigger-icon" viewBox="0 0 24 24"><polyline points="7 15 12 20 17 15"></polyline><polyline points="7 9 12 4 17 9"></polyline></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="form-grid-3">
+          <div class="form-group" style="grid-column:span 2;">
+            <label for="wTitle">训练主题</label>
+            <input id="wTitle" type="text" class="field" required placeholder="例如 推胸 + 三头 / 慢跑 6km" />
+          </div>
+          <div class="form-group">
+            <label for="wDuration">时长(分)</label>
+            <input id="wDuration" type="number" min="1" value="50" class="field" required />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <div style="display:flex; align-items:center; justify-content:space-between;">
+            <label>动作组数明细（自动计算总容量）</label>
+            <button id="addSetRowBtn" type="button" class="btn btn--plain" style="min-height:32px;">+ 添加动作</button>
+          </div>
+          <div id="setsBuilder" class="form-stack" style="gap:8px;"></div>
+          <div id="computedVolumeText" class="t-footnote" style="color:var(--teal-text); font-weight:600;">预计本次总容量：0 kg</div>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label for="wCalories">预估消耗 (kcal)</label>
+            <input id="wCalories" type="number" min="0" value="380" class="field" />
+          </div>
+          <div class="form-group">
+            <label for="wNote">训练备注</label>
+            <input id="wNote" type="text" class="field" placeholder="例如 卧推突破个人记录" />
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn--prominent btn--block">保存训练记录</button>
+      </form>
+
+      <!-- Nutrition & Body Metrics Form -->
+      <form id="nutritionForm" class="form-stack" style="display:none;">
+        <div class="form-grid-3">
+          <div class="form-group" style="grid-column:span 3;">
+            <label for="nDateBtn">记录日期</label>
+            <input id="nDate" type="hidden" />
+            <button id="nDateBtn" type="button" class="picker-trigger" aria-haspopup="dialog" aria-expanded="false">
+              <span class="picker-trigger-main">
+                <span id="nDateDisplay" class="picker-trigger-text tabular-nums">选择日期</span>
+              </span>
+              <svg class="picker-trigger-icon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="3"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+            </button>
+          </div>
+        </div>
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label for="nWeight">体重 (kg)</label>
+            <input id="nWeight" type="number" step="0.1" class="field" required placeholder="69.5" />
+          </div>
+          <div class="form-group">
+            <label for="nBodyFat">体脂率 (%)</label>
+            <input id="nBodyFat" type="number" step="0.1" class="field" placeholder="16.2" />
+          </div>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label for="nCalories">摄入热量 (kcal)</label>
+            <input id="nCalories" type="number" min="0" class="field" value="2150" />
+          </div>
+          <div class="form-group">
+            <label for="nProtein">蛋白质 (g)</label>
+            <input id="nProtein" type="number" step="0.5" min="0" class="field" value="155" />
+          </div>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label for="nCarbs">碳水化合物 (g)</label>
+            <input id="nCarbs" type="number" step="0.5" min="0" class="field" value="220" />
+          </div>
+          <div class="form-group">
+            <label for="nFat">脂肪 (g)</label>
+            <input id="nFat" type="number" step="0.5" min="0" class="field" value="62" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="nNote">饮食备注</label>
+          <input id="nNote" type="text" class="field" placeholder="例如 练后高蛋白碳水补充" />
+        </div>
+
+        <button type="submit" class="btn btn--prominent btn--block">保存饮食与体征</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Sheet 2: Account & Credit Card Billing Settings -->
+  <div id="accountModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="accModalTitle">
+    <div class="sheet-dialog">
+      <div class="sheet-grabber" aria-hidden="true"></div>
+      <div class="sheet-head">
+        <h3 id="accModalTitle" class="t-title-3">账户设置</h3>
+        <button type="button" class="btn btn--plain" data-close-modal="accountModal">取消</button>
+      </div>
+      <form id="accountEditForm" class="form-stack">
+        <input id="editAccId" type="hidden" />
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label for="editAccBalance">当前余额（信用卡待还填负数）</label>
+            <input id="editAccBalance" type="number" step="0.01" class="field" required />
+          </div>
+          <div class="form-group" id="editLimitWrap">
+            <label for="editAccLimit">固定信用额度 (¥)</label>
+            <input id="editAccLimit" type="number" step="100" min="0" class="field" />
+          </div>
+        </div>
+        <div class="form-grid-2" id="editBillWrap">
+          <div class="form-group">
+            <label for="editStatementDay">账单日 (1-31)</label>
+            <input id="editStatementDay" type="number" min="1" max="31" class="field" placeholder="例如 5" />
+          </div>
+          <div class="form-group">
+            <label for="editDueDay">还款日 (1-31)</label>
+            <input id="editDueDay" type="number" min="1" max="31" class="field" placeholder="例如 23" />
+          </div>
+        </div>
+        <div id="editInstallmentSection" class="form-stack" style="padding:12px 14px; border-radius:14px; background:var(--fill-3); gap:10px;">
+          <div class="t-footnote" style="font-weight:700; color:var(--label);">信用卡分期账单</div>
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label for="editInstRemaining">分期剩余总金额 (¥)</label>
+              <input id="editInstRemaining" type="number" step="0.01" min="0" class="field" placeholder="例如 6400.00" />
+            </div>
+            <div class="form-group">
+              <label for="editInstCount">已分期笔数 (笔)</label>
+              <input id="editInstCount" type="number" min="0" step="1" class="field" placeholder="例如 2" />
+            </div>
+          </div>
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label for="editInstPeriods">剩余期数 (期)</label>
+              <input id="editInstPeriods" type="number" min="0" step="1" class="field" placeholder="例如 8" />
+            </div>
+            <div class="form-group">
+              <label for="editInstMonthly">每期应还 (¥，选填)</label>
+              <input id="editInstMonthly" type="number" step="0.01" min="0" class="field" placeholder="例如 800.00" />
+            </div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="editAccNote">备注</label>
+          <input id="editAccNote" type="text" class="field" />
+        </div>
+        <button type="submit" class="btn btn--prominent btn--block">保存更改</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Sheet 3: Supabase Cloud Sync -->
+  <div id="syncModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="syncModalTitle">
+    <div class="sheet-dialog">
+      <div class="sheet-grabber" aria-hidden="true"></div>
+      <div class="sheet-head">
+        <h3 id="syncModalTitle" class="t-title-3">云同步与数据管理</h3>
+        <button type="button" class="btn btn--plain" data-close-modal="syncModal">关闭</button>
+      </div>
+      <p class="t-footnote t-secondary" style="margin:0;">
+        已为你预置专属免费 Supabase 云端数据库（新加坡节点）。直接输入邮箱和密码即可登录或注册，手机与电脑数据自动双向同步。
+      </p>
+      <form id="syncConfigForm" class="form-stack">
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label for="sbEmail">登录邮箱</label>
+            <input id="sbEmail" type="email" class="field" required placeholder="you@example.com" />
+          </div>
+          <div class="form-group">
+            <label for="sbPassword">密码</label>
+            <input id="sbPassword" type="password" class="field" required minlength="6" placeholder="至少 6 位" />
+          </div>
+        </div>
+        <details style="font-size:0.8125rem; color:var(--label-2);">
+          <summary style="cursor:pointer; user-select:none; padding:4px 0;">高级服务器设置（已自动预填，无需修改）</summary>
+          <div class="form-stack" style="margin-top:8px;">
+            <div class="form-group">
+              <label for="sbUrl">Supabase Project URL</label>
+              <input id="sbUrl" type="url" class="field" placeholder="https://xxxx.supabase.co" />
+            </div>
+            <div class="form-group">
+              <label for="sbKey">Supabase Publishable Key</label>
+              <input id="sbKey" type="password" class="field" placeholder="sb_publishable_..." />
+            </div>
+          </div>
+        </details>
+        <div class="form-grid-2">
+          <button type="submit" class="btn btn--prominent">登录 / 注册并同步</button>
+          <button id="sbSyncNowBtn" type="button" class="btn btn--tinted">立即同步云端</button>
+        </div>
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+          <div id="sbStatusText" class="t-footnote t-secondary"></div>
+          <button id="sbSignOutBtn" type="button" class="btn btn--plain" style="display:none; min-height:32px; color:var(--red-text);">退出登录</button>
+        </div>
+      </form>
+      <div style="border-top:0.5px solid var(--separator); padding-top:12px; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+        <button id="loadDemoBtn" type="button" class="btn btn--tinted" style="min-height:36px;">载入示例预览</button>
+        <button id="clearAllBtn" type="button" class="btn btn--destructive" style="min-height:36px;">清空本地记录</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
