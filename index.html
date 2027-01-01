@@ -436,7 +436,7 @@
         <button type="button" class="btn btn--plain" data-close-modal="entryModal">取消</button>
       </div>
 
-      <div class="segmented" style="width:100%; display:grid; grid-template-columns:repeat(3,1fr);">
+      <div id="entryModeTabs" class="segmented" style="width:100%; display:grid; grid-template-columns:repeat(3,1fr);">
         <button type="button" class="emode-btn" data-emode="finance" aria-pressed="true">财务 / 还款</button>
         <button type="button" class="emode-btn" data-emode="fitness" aria-pressed="false">健身动作</button>
         <button type="button" class="emode-btn" data-emode="nutrition" aria-pressed="false">体脂饮食</button>
@@ -444,6 +444,7 @@
 
       <!-- Finance Form -->
       <form id="financeForm" class="form-stack">
+        <input id="fEditId" type="hidden" value="" />
         <div class="form-grid-2">
           <div class="form-group">
             <label for="fDateBtn">日期</label>
@@ -515,11 +516,15 @@
           <input id="fNote" type="text" class="field" placeholder="例如 招行卡购买乳清蛋白粉" />
         </div>
 
-        <button type="submit" class="btn btn--prominent btn--block">保存财务记录</button>
+        <div id="fActionRow" class="form-grid-2">
+          <button id="fSaveContinueBtn" type="button" class="btn btn--tinted btn--block">保存再记</button>
+          <button id="fSaveBtn" type="submit" class="btn btn--prominent btn--block">保存</button>
+        </div>
       </form>
 
       <!-- Fitness Workout Form -->
       <form id="fitnessForm" class="form-stack" style="display:none;">
+        <input id="wEditId" type="hidden" value="" />
         <div class="form-grid-2">
           <div class="form-group">
             <label for="wDateBtn">训练日期</label>
@@ -574,11 +579,15 @@
           </div>
         </div>
 
-        <button type="submit" class="btn btn--prominent btn--block">保存训练记录</button>
+        <div id="wActionRow" class="form-grid-2">
+          <button id="wSaveContinueBtn" type="button" class="btn btn--tinted btn--block">保存再记</button>
+          <button id="wSaveBtn" type="submit" class="btn btn--prominent btn--block">保存</button>
+        </div>
       </form>
 
       <!-- Nutrition & Body Metrics Form -->
       <form id="nutritionForm" class="form-stack" style="display:none;">
+        <input id="nEditDate" type="hidden" value="" />
         <div class="form-grid-3">
           <div class="form-group" style="grid-column:span 3;">
             <label for="nDateBtn">记录日期</label>
@@ -629,7 +638,10 @@
           <input id="nNote" type="text" class="field" placeholder="例如 练后高蛋白碳水补充" />
         </div>
 
-        <button type="submit" class="btn btn--prominent btn--block">保存饮食与体征</button>
+        <div id="nActionRow" class="form-grid-2">
+          <button id="nSaveContinueBtn" type="button" class="btn btn--tinted btn--block">保存再记</button>
+          <button id="nSaveBtn" type="submit" class="btn btn--prominent btn--block">保存</button>
+        </div>
       </form>
     </div>
   </div>
