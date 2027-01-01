@@ -1,0 +1,9 @@
+{
+  "name": "LifeLedger · 财务与健身工作台",
+  "short_name": "LifeLedger",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f2f2f7",
+  "theme_color": "#0071ec",
+  "description": "个人财务资产负债、收益结构与每日健身一体化工作台"
+}
