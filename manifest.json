@@ -4,6 +4,20 @@
   "start_url": "./",
   "display": "standalone",
   "background_color": "#f2f2f7",
-  "theme_color": "#0071ec",
-  "description": "个人财务资产负债、收益结构与每日健身一体化工作台"
+  "theme_color": "#1A73FF",
+  "description": "个人财务资产负债、收益结构与每日健身一体化工作台",
+  "icons": [
+    {
+      "src": "./assets/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./assets/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
 }
